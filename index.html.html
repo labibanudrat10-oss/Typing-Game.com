@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Advanced Typing Speed Game</title>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      background: linear-gradient(135deg, #ff9a9e, #fad0c4, #fad0c4);
+      background-size: 300% 300%;
+      animation: gradientShift 8s ease infinite;
+      color: white;
+      text-align: center;
+    }
+
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .game-container {
+      background: rgba(0,0,0,0.4);
+      padding: 30px;
+      border-radius: 15px;
+      width: 90%;
+      max-width: 500px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+    }
+
+    h1 {
+      margin-bottom: 15px;
+      font-size: 2rem;
+    }
+
+    #word {
+      font-size: 2.3rem;
+      margin: 20px 0;
+      font-weight: bold;
+      transition: color 0.3s;
+    }
+
+    input {
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      font-size: 1.2rem;
+      width: 100%;
+      text-align: center;
+      outline: none;
+    }
+
+    .stats {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 20px;
+      font-size: 1.2rem;
+    }
+
+    #game-over {
+      display: none;
+      margin-top: 20px;
+    }
+
+    button {
+      margin-top: 15px;
+      padding: 12px 25px;
+      font-size: 1rem;
+      border: none;
+      border-radius: 25px;
+      background: #ff7eb3;
+      color: white;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background: #ff5277;
+      transform: scale(1.05);
+    }
+
+    select {
+      margin-top: 15px;
+      padding: 8px;
+      border-radius: 8px;
+      font-size: 1rem;
+      border: none;
+    }
+
+    .correct { color: #00ff88; }
+    .wrong { color: #ff4c4c; }
+  </style>
+</head>
+<body>
+  <div class="game-container">
+    <h1>⌨️ Advanced Typing Speed Game ⏱️</h1>
+
+    <label for="difficulty">🎮 Difficulty: </label>
+    <select id="difficulty">
+      <option value="easy">Easy (+5s)</option>
+      <option value="medium" selected>Medium (+3s)</option>
+      <option value="hard">Hard (+2s)</option>
+    </select>
+
+    <div id="word">Press Start!</div>
+    <input type="text" id="input" placeholder="Type here..." disabled>
+    
+    <div class="stats">
+      <p>⏳ Time: <span id="time">30</span>s</p>
+      <p>🏆 Score: <span id="score">0</span></p>
+      <p>⭐ High Score: <span id="high-score">0</span></p>
+    </div>
+    
+    <button id="start-btn">▶ Start Game</button>
+    <div id="game-over">
+      <h2>Game Over!</h2>
+      <p>Your final score: <span id="final-score"></span></p>
+      <button onclick="startGame()">🔄 Restart</button>
+    </div>
+  </div>
+
+  <script>
+    const words = [
+      "javascript","keyboard","amazing","developer","coding","function",
+      "computer","internet","python","screen","challenge","random",
+      "typing","galaxy","school","bottle","future","pencil","happy","game",
+      "awesome","victory","rocket","universe","dragon","planet"
+    ];
+
+    const wordEl = document.getElementById("word");
+    const input = document.getElementById("input");
+    const timeEl = document.getElementById("time");
+    const scoreEl = document.getElementById("score");
+    const highScoreEl = document.getElementById("high-score");
+    const startBtn = document.getElementById("start-btn");
+    const gameOverEl = document.getElementById("game-over");
+    const finalScoreEl = document.getElementById("final-score");
+    const difficultySelect = document.getElementById("difficulty");
+
+    let currentWord;
+    let score = 0;
+    let time = 30;
+    let timer;
+    let highScore = localStorage.getItem("typingHighScore") || 0;
+    highScoreEl.textContent = highScore;
+
+    function getRandomWord() {
+      return words[Math.floor(Math.random() * words.length)];
+    }
+
+    function startGame() {
+      score = 0;
+      time = 30;
+      scoreEl.textContent = score;
+      timeEl.textContent = time;
+      input.value = "";
+      input.disabled = false;
+      input.focus();
+      startBtn.style.display = "none";
+      gameOverEl.style.display = "none";
+      currentWord = getRandomWord();
+      wordEl.textContent = currentWord;
+      wordEl.className = "";
+      timer = setInterval(updateTime, 1000);
+    }
+
+    function updateTime() {
+      time--;
+      timeEl.textContent = time;
+      if (time <= 0) {
+        clearInterval(timer);
+        gameOver();
+      }
+    }
+
+    input.addEventListener("input", () => {
+      if (input.value.toLowerCase() === currentWord.toLowerCase()) {
+        score++;
+        scoreEl.textContent = score;
+        input.value = "";
+        currentWord = getRandomWord();
+        wordEl.textContent = currentWord;
+
+        // difficulty bonus
+        let bonus = 3;
+        if (difficultySelect.value === "easy") bonus = 5;
+        if (difficultySelect.value === "hard") bonus = 2;
+        time += bonus;
+
+        // visual effect
+        wordEl.className = "correct";
+        setTimeout(() => wordEl.className = "", 500);
+      } else {
+        wordEl.className = "wrong";
+        setTimeout(() => wordEl.className = "", 500);
+      }
+    });
+
+    function gameOver() {
+      input.disabled = true;
+      wordEl.textContent = "⏹ Game Ended";
+      finalScoreEl.textContent = score;
+      gameOverEl.style.display = "block";
+      startBtn.style.display = "inline-block";
+
+      // update high score
+      if (score > highScore) {
+        highScore = score;
+        localStorage.setItem("typingHighScore", highScore);
+        highScoreEl.textContent = highScore;
+      }
+    }
+
+    startBtn.addEventListener("click", startGame);
+  </script>
+</body>
+</html>
